@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content})}">
+
+<head>
+</head>
+
+<body>
+    <th:block th:fragment="content">
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card mt-4 shadow-lg border-0">
+                    <div class="card-header bg-primary text-white text-center py-4 rounded-top-4">
+                        <h3 class="fw-bold mb-0">Book Room <span th:text="${room.roomNumber}">101</span></h3>
+                        <p class="mb-0 opacity-75">Select your preferred time slot</p>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 text-center">
+                                    <small class="text-muted d-block text-uppercase fw-bold">Capacity</small>
+                                    <span class="h4 mb-0" th:text="${room.capacity}">30</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 text-center">
+                                    <small class="text-muted d-block text-uppercase fw-bold">Equipment</small>
+                                    <span class="fw-medium"
+                                        th:text="${#strings.listJoin(room.equipment, ', ')}">Projector</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${param.error}" class="alert alert-danger rounded-3">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${param.error}">Error
+                                message</span>
+                        </div>
+
+                        <form th:action="@{/booking/create}" method="post" class="needs-validation" id="bookingForm">
+                            <input type="hidden" name="roomId" th:value="${room.id}">
+                            <input type="hidden" id="startTime" name="startTime">
+                            <input type="hidden" id="endTime" name="endTime">
+
+                            <div class="mb-4">
+                                <label for="bookingDate" class="form-label fw-semibold">Select Date</label>
+                                <input type="date" class="form-control form-control-lg" id="bookingDate" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold d-block">Select Time Slot</label>
+                                <div class="d-grid gap-2 d-md-block">
+                                    <button type="button" class="btn btn-outline-primary time-slot mb-2"
+                                        data-start="06:00" data-end="08:30">06:00 - 08:30</button>
+                                    <button type="button" class="btn btn-outline-primary time-slot mb-2"
+                                        data-start="09:00" data-end="10:30">09:00 - 10:30</button>
+                                    <button type="button" class="btn btn-outline-primary time-slot mb-2"
+                                        data-start="12:00" data-end="14:30">12:00 - 14:30</button>
+                                    <button type="button" class="btn btn-outline-primary time-slot mb-2"
+                                        data-start="15:00" data-end="17:30">15:00 - 17:30</button>
+                                    <button type="button" class="btn btn-outline-primary time-slot mb-2"
+                                        data-start="18:00" data-end="20:30">18:00 - 20:30</button>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
+                                    Confirm Booking
+                                </button>
+                                <a href="/" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const dateInput = document.getElementById('bookingDate');
+                const slotButtons = document.querySelectorAll('.time-slot');
+                const submitBtn = document.getElementById('submitBtn');
+                const startTimeInput = document.getElementById('startTime');
+                const endTimeInput = document.getElementById('endTime');
+
+                let selectedDate = null;
+                let selectedSlot = null;
+
+                // Set min date to today
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.setAttribute('min', today);
+
+                dateInput.addEventListener('change', function () {
+                    selectedDate = this.value;
+                    validateForm();
+                });
+
+                slotButtons.forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        // Remove active class from all
+                        slotButtons.forEach(b => {
+                            b.classList.remove('btn-primary', 'active');
+                            b.classList.add('btn-outline-primary');
+                        });
+
+                        // Add active class to clicked
+                        this.classList.remove('btn-outline-primary');
+                        this.classList.add('btn-primary', 'active');
+
+                        selectedSlot = {
+                            start: this.getAttribute('data-start'),
+                            end: this.getAttribute('data-end')
+                        };
+                        validateForm();
+                    });
+                });
+
+                function validateForm() {
+                    if (selectedDate && selectedSlot) {
+                        submitBtn.removeAttribute('disabled');
+
+                        // Construct ISO strings for backend
+                        // Format: YYYY-MM-DDTHH:mm
+                        startTimeInput.value = `${selectedDate}T${selectedSlot.start}`;
+                        endTimeInput.value = `${selectedDate}T${selectedSlot.end}`;
+                    } else {
+                        submitBtn.setAttribute('disabled', 'true');
+                    }
+                }
+            });
+        </script>
+
+    </th:block>
+</body>
+
+</html>

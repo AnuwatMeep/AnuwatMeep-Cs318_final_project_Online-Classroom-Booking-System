@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content})}">
+
+<head>
+</head>
+
+<body>
+    <th:block th:fragment="content">
+
+        <div th:if="${param.success}" class="alert alert-success">
+            Booking request submitted successfully! Waiting for approval.
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-0">
+                <h3 class="fw-bold text-primary mb-0"><i class="bi bi-clock-history me-2"></i>My Booking History</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="py-3 ps-4">Room</th>
+                                <th class="py-3">Start Time</th>
+                                <th class="py-3">End Time</th>
+                                <th class="py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="booking : ${bookings}">
+                                <td class="ps-4 fw-medium"
+                                    th:text="${booking.room != null ? booking.room.roomNumber : 'N/A'}">101</td>
+                                <td
+                                    th:text="${booking.startTime != null ? #temporals.format(booking.startTime, 'dd-MM-yyyy HH:mm') : '-'}">
+                                    01-01-2024 10:00</td>
+                                <td
+                                    th:text="${booking.endTime != null ? #temporals.format(booking.endTime, 'dd-MM-yyyy HH:mm') : '-'}">
+                                    01-01-2024 12:00</td>
+                                <td>
+                                    <span th:if="${booking.status != null and booking.status.name() == 'PENDING'}"
+                                        class="badge bg-warning text-dark rounded-pill">
+                                        <i class="bi bi-hourglass-split me-1"></i>Pending
+                                    </span>
+                                    <span th:if="${booking.status != null and booking.status.name() == 'APPROVED'}"
+                                        class="badge bg-success rounded-pill">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Approved
+                                    </span>
+                                    <span th:if="${booking.status != null and booking.status.name() == 'REJECTED'}"
+                                        class="badge bg-danger rounded-pill">
+                                        <i class="bi bi-x-circle-fill me-1"></i>Rejected
+                                    </span>
+                                    <span th:if="${booking.status == null}" class="badge bg-secondary rounded-pill">
+                                        <i class="bi bi-question-circle me-1"></i>Unknown
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(bookings)}">
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x display-4 d-block mb-3"></i>
+                                    No booking history found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </th:block>
+    <script th:inline="javascript">
+        var stompClient = null;
+
+        function connect() {
+            var socket = new SockJS('/ws');
+            stompClient = Stomp.over(socket);
+            stompClient.connect({}, function (frame) {
+                console.log('Connected: ' + frame);
+                stompClient.subscribe('/topic/user/bookings', function (message) {
+                    location.reload();
+                });
+            });
+        }
+
+        connect();
+    </script>
+</body>
+
+</html>

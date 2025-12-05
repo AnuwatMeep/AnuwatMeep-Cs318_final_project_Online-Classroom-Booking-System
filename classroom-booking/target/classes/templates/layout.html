@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html th:fragment="layout(content)" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Booking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-calendar-check-fill me-2"></i>Classroom Booking
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" href="/booking/history">My History</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" href="/admin/dashboard">Admin Dashboard</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" href="/register">Register</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <span class="navbar-text me-3">
+                            Hello, <a href="/profile" class="text-decoration-none fw-bold text-primary"
+                                sec:authentication="name">User</a>
+                        </span>
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                                type="submit">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Spacer for fixed navbar -->
+    <div style="height: 80px;"></div>
+
+    <div class="container main-content">
+        <div th:replace="${content}"></div>
+    </div>
+
+    <footer class="container mt-5 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center py-3 border-top">
+            <p class="col-md-4 mb-0 text-muted">&copy; 2024 Classroom Booking System</p>
+            <ul class="nav col-md-4 justify-content-end">
+                <li class="nav-item"><a href="/" class="nav-link px-2 text-muted">Home</a></li>
+                <li class="nav-item"><a href="#" class="nav-link px-2 text-muted" data-bs-toggle="modal"
+                        data-bs-target="#aboutModal">About</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- About Modal -->
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold w-100 text-center" id="aboutModalLabel">About Us</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-5">
+                        <h4 class="fw-bold text-primary mb-2">ระบบจองห้องเรียนออนไลน์</h4>
+                        <h5 class="text-muted">(Online Classroom Booking System)</h5>
+                    </div>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold mb-4">Technology Stack</h5>
+                        <div class="d-flex justify-content-center gap-4 flex-wrap">
+                            <div class="text-center">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"
+                                    alt="HTML5" width="50" height="50">
+                                <p class="small mt-2 text-muted">HTML</p>
+                            </div>
+                            <div class="text-center">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"
+                                    alt="CSS3" width="50" height="50">
+                                <p class="small mt-2 text-muted">CSS</p>
+                            </div>
+                            <div class="text-center">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg"
+                                    alt="Java" width="50" height="50">
+                                <p class="small mt-2 text-muted">Java</p>
+                            </div>
+                            <div class="text-center">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/spring/spring-original.svg"
+                                    alt="Spring Boot" width="50" height="50">
+                                <p class="small mt-2 text-muted">Spring Boot</p>
+                            </div>
+                            <div class="text-center">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg"
+                                    alt="MongoDB" width="50" height="50">
+                                <p class="small mt-2 text-muted">MongoDB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-4">Members</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-3 fs-5">
+                                1650704941 อนุวรรตน์ มีเพ็ง เลขที่ 7
+                            </li>
+                            <li class="mb-3 fs-5">
+                                1670708211 ลิลิธ เครือรัตน์ เลขที่ 36
+                            </li>
+                            <li class="mb-3 fs-5">
+                                1670704608 วัชรพงษ์ นวลน้อย เลขที่ 24
+                            </li>
+                            <li class="mb-3 fs-5">
+                                1670700614 ศศธร ตาลเถื่อน เลขที่ 14
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

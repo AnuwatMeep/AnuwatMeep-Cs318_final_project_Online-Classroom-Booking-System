@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content})}">
+
+<head>
+</head>
+
+<body>
+    <th:block th:fragment="content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-primary">Available Classrooms</h2>
+                <p class="text-muted">Select a room to book your slot</p>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="badge bg-white text-dark border"><i class="bi bi-circle-fill text-success me-1"></i>
+                    Available</span>
+                <span class="badge bg-white text-dark border"><i class="bi bi-circle-fill text-danger me-1"></i>
+                    Maintenance</span>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            <div class="col" th:each="room : ${rooms}">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title fw-bold mb-0" th:text="'Room ' + ${room.roomNumber}">Room 101</h5>
+                            <span th:if="${room.available}"
+                                class="badge bg-success-subtle text-success rounded-pill">Available</span>
+                            <span th:unless="${room.available}"
+                                class="badge bg-danger-subtle text-danger rounded-pill">Maintenance</span>
+                        </div>
+
+                        <p class="card-text text-muted mb-4">
+                            <small class="d-block mb-2"><i class="bi bi-people me-2"></i>Capacity: <span
+                                    th:text="${room.capacity}" class="fw-medium text-dark">30</span></small>
+                            <small class="d-block"><i class="bi bi-pc-display me-2"></i><span
+                                    th:text="${#strings.listJoin(room.equipment, ', ')}">Projector</span></small>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-4 pt-0">
+                        <a th:if="${room.available}" th:href="@{/booking/book/{id}(id=${room.id})}"
+                            class="btn btn-primary w-100">
+                            <i class="bi bi-calendar-plus me-2"></i>Book Now
+                        </a>
+                        <button th:unless="${room.available}" class="btn btn-secondary w-100" disabled>
+                            <i class="bi bi-slash-circle me-2"></i>Unavailable
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </th:block>
+</body>
+
+</html>
